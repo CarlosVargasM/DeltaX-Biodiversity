@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaX | Monitoreo de biodiversidad</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body data-project="Biodiversity" data-columns="sitio,especie,individuos,latitud,longitud">
+<main>
+<header><img class="torogoz" src="torogoz.png" alt="Torogoz DeltaX"><div class="brand">Delta<span>X</span></div><h1>Monitoreo de biodiversidad</h1></header>
+<form>
+<p>Observaciones de campo con nombres científicos consistentes y coordenadas en grados decimales. Compara sitios con esfuerzo de muestreo equivalente.</p>
+<div class="controls">
+<label>País<select id="country"><option>El Salvador</option><option>República Dominicana</option><option>Perú</option></select></label>
+<label>Archivo de campo<input type="file" id="file" accept=".csv,text/csv" required></label>
+<button>Analizar</button>
+</div>
+<p>CSV UTF-8 separado por comas, con punto decimal. Encabezados <code>sitio,especie,individuos,latitud,longitud</code>.</p>
+</form>
+<section aria-label="Resultados">
+<output aria-live="polite">Selecciona un archivo para comenzar.</output>
+<div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
+<p><button id="download" disabled>Exportar resultados CSV</button></p>
+</section>
+</main>
+</body>
+</html>
