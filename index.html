@@ -6,6 +6,7 @@
 <title>DeltaX | Monitoreo de biodiversidad</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
+<script type="module" src="gbif-ui.mjs"></script>
 </head>
 <body data-project="Biodiversity" data-columns="sitio,especie,individuos,latitud,longitud">
 <main>
@@ -26,6 +27,7 @@
 <div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
 <p><button id="download" disabled>Exportar resultados CSV</button> <button id="receipt" disabled>Descargar ficha de trazabilidad</button></p>
 </section>
+<section aria-labelledby="gbif-title"><h2 id="gbif-title">Registros públicos de biodiversidad — GBIF</h2><p>Conteos nacionales de registros de presencia, no individuos. No se exponen ubicaciones precisas de especies.</p><div class="controls"><label>Desde<input id="gbif-start" type="number" value="2015" min="1800"></label><label>Hasta<input id="gbif-end" type="number" value="2025"></label><button type="button" id="gbif-query">Consultar GBIF</button><button type="button" id="gbif-export" disabled>Exportar</button></div><output id="gbif-status" aria-live="polite"></output></section>
 </main>
 </body>
 </html>
