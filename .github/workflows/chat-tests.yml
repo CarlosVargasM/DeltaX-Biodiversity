@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/chat.test.mjs tests/knowledge.test.mjs tests/quick-carbon.test.mjs tests/carbon.test.mjs tests/journey.test.mjs
-      - run: node --check chat-ui.mjs && node --check knowledge-engine.mjs && node --check quick-carbon.mjs && node --check conversation-controls.mjs && node --check journey-engine.mjs
+      - run: node --test tests/chat.test.mjs tests/knowledge.test.mjs tests/quick-carbon.test.mjs tests/carbon.test.mjs tests/journey.test.mjs tests/translation.test.mjs
+      - run: node --check chat-ui.mjs && node --check knowledge-engine.mjs && node --check quick-carbon.mjs && node --check conversation-controls.mjs && node --check journey-engine.mjs && node --check translation-client.mjs
+
+      - run: python3 -m unittest discover -s tests -p 'test_translation_service.py'

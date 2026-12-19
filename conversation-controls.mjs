@@ -46,7 +46,7 @@ export function publicReply(result,rows=[],lang="es"){
 
 export function languageIntent(query){
  const q=normal(query).trim().replace(/[¡!¿?.,]/g,"").trim();
- const m=q.match(/^(?:(?:habla|hablar|puedes hablar|sabes hablar|responde|responder|conversa|conversar|quiero hablar|quiero conversar|prefiero|idioma|cambiar idioma)\s+(?:en\s+|a\s+)?|(?:speak|can you speak|answer|talk|respond|switch|change language)\s+(?:in\s+|to\s+)?|(?:in|en)\s+)?(espanol|castellano|spanish|ingles|english|quechua|kichwa|aymara|aimara|guarani|portugues|portuguese|frances|french|creole|creol|criollo|haitiano|ngabe|ngabere|guna|dulegaya|nahuat|nahuatl)$/);
+ const m=q.match(/^(?:(?:habla|hablar|puedes hablar|sabes hablar|responde|responder|conversa|conversar|quiero hablar|quiero conversar|prefiero|idioma|cambiar idioma)\s+(?:en\s+|a\s+)?|(?:speak|can you speak|answer|talk|respond|switch|change language)\s+(?:in\s+|to\s+)?|(?:in|en)\s+)?(espanol|castellano|spanish|ingles|english|quechua|kichwa|runasimi|runa simi|aymara|aimara|guarani|portugues|portuguese|frances|french|creole|creol|criollo|haitiano|kreyol|criollo haitiano|ngabe|ngabere|guna|dulegaya|nahuat|nahuatl)$/);
  if(!m)return null;
  return {language:/^(espanol|castellano|spanish)$/.test(m[1])?"es":/^(ingles|english)$/.test(m[1])?"en":null,name:m[1]};
 }
