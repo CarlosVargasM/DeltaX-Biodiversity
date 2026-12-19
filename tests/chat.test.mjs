@@ -1,3 +1,4 @@
+import "./carbon.test.mjs";
 import {test} from "node:test";import assert from "node:assert/strict";import {validateMaster,answer} from "../chat-engine.mjs";
 const raw=Array.from({length:25},(_,i)=>({id:"SV-"+String(i+1).padStart(2,"0"),country:"SV",name:i===4?"San Carlos Dos":"Cooperativa "+(i+1),reported_area_ha:i===4?490:10,area_status:"reported_not_delimited",memberCount:i===4?124:null,activity:"Café",location:"El Salvador"}));
 const state={master:validateMaster([...raw,{id:"PA-BIOMUSEO-01",country:"PA",name:"Biomuseo"}]),coffee:{territory:"SV-05",monthly:[{period:"2026-09",scl4_share_of_scl_observations:.25}],totals:{spectral_observations:100}}};
