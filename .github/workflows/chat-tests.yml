@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/chat.test.mjs
-      - run: node --check chat-ui.mjs
+      - run: node --test tests/chat.test.mjs tests/knowledge.test.mjs tests/quick-carbon.test.mjs
+      - run: node --check chat-ui.mjs && node --check knowledge-engine.mjs && node --check quick-carbon.mjs

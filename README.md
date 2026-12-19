@@ -28,3 +28,11 @@ Fuentes: [SNE Panamá, Gaceta 30586 (10/08/2026), tabla VIII, factor de inventar
 Los combustibles del vehículo son consumos atribuibles al usuario; para electricidad y GLP se calcula la parte por habitante. Se anualizan los consumos mensuales; los km de vuelo deben incluir todos los tramos, ida y vuelta. Entradas vacías u omitidas no se cuentan como cero: se muestran como no cuantificadas. El resultado es una **estimación parcial de actividades declaradas**, no una huella integral de ciclo de vida, inventario verificado ni compensación: no incluye comida, bienes/servicios, residuos, transporte público u otros consumos no declarados. No se incorpora precio de créditos ni pagos.
 
 Pruebas: `node --test tests/*.test.mjs`.
+
+## V2 — respuestas por perfil y consulta ampliada
+
+Perfil opcional sin solicitar nombre ni edad: público general, estudiante/niño, productor, gestor cooperativo, técnico e institución. Cambia las preguntas propuestas y la explicación, no el dato de origen. Se añaden consultas de cultivos, subtotal de socios con cobertura, bases de superficie, clima de referencia de SV-05 (MRV/NASA POWER), perfil SoilGrids, escenarios logísticos de Costa Rica 2024 y contexto nacional WDI de FinancialIntelligence. No se convierten celdas meteorológicas, referencias de finca, escenarios o series nacionales en observaciones de la cooperativa. Las fuentes se consultan directamente en sus propios repositorios; no se replican ni se adquieren nuevas observaciones.
+
+La calculadora CO₂ abre un único consumo seleccionado, con opción de añadir otros o ver el detalle completo. En el chat, se elige un consumo y se pide solo su cantidad y el número de habitantes cuando es necesario. Se muestran únicamente las actividades cuantificadas en el gráfico; la cobertura informa las restantes. Se conservan los factores existentes. No se incorporan factores de FIDA/FAO sin una decisión posterior sobre su aplicabilidad. En móvil, el panel gráfico se abre en el espacio de la conversación; pulsa Volver al chat o envía el resultado.
+
+El motor sigue siendo determinista y no dispone aún de acceso autenticado al SQL privado ni a un modelo de lenguaje; no se presentan como conexiones realizadas.

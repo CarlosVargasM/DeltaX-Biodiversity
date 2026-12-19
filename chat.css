@@ -36,3 +36,10 @@ header{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--bo
 .workspace:has(#carbon-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(72px,.7fr) minmax(0,1.3fr)}
 #carbon-panel{padding:12px}.carbon-total strong{font-size:18px}.toolbar #carbon-toggle{padding:0 10px;font-size:12px}
 }
+
+/* V2: compact profile/territory controls and one activity at a time. */
+.shell{grid-template-rows:auto auto minmax(0,1fr) auto}
+.toolbar #profile{flex:0 1 220px}.toolbar #territory{flex:1 1 220px}.toolbar span{min-height:1em}
+.toolbar label{white-space:nowrap}.reply-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}.reply-choices button{font-size:13px;min-height:44px;padding:0 12px}
+.carbon-selector{display:grid;gap:5px;margin:12px 0}.carbon-selector label{font-weight:600;font-size:13px}.carbon-selector select{min-height:48px;padding:0 12px;max-width:100%}.carbon-field[hidden]{display:none!important}
+@media(max-width:680px){.toolbar{gap:6px}.toolbar #profile,.toolbar #territory{flex:1 1 140px;width:calc(50% - 4px);min-width:0}.toolbar #profile-label,.toolbar #territory-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.toolbar #refresh,.toolbar #carbon-toggle{flex:1 1 auto;min-height:44px}.workspace:has(#carbon-panel:not([hidden])){grid-template-rows:minmax(0,1fr)}.workspace:has(#carbon-panel:not([hidden])) #history{display:none}.workspace:has(#carbon-panel:not([hidden])) #carbon-panel{grid-row:1} .shell:has(#carbon-panel:not([hidden])) #composer{display:none}.shell:has(#carbon-panel:not([hidden])){grid-template-rows:auto auto minmax(0,1fr)}}

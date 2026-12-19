@@ -4,10 +4,14 @@ export const SOURCES=Object.freeze({
  coffee:ROOT+"DeltaX-CoffeeProbability/main/data/sv05-results.json",
  caf:ROOT+"DeltaX-CoffeeProbability/main/data/sv05-caf2021-simulation.json",
  dyn:ROOT+"DeltaX-CoffeeProbability/main/data/sv05-dynacof-simulation.json",
+ logistic:ROOT+"DeltaX-CoffeeProbability/main/data/sv05-logistic-simulation.json",
+ agronomy:ROOT+"DeltaX-CoffeeProbability/main/data/sv05-agronomy-inputs.json",
+ areaBasis:ROOT+"DeltaX-MRV/main/engine/DeltaX-Master-Area-Basis.json",
+ wdi:ROOT+"DeltaX-FinancialIntelligence/main/docs/data/wdi-snapshot.json",
  mrv:"https://github.com/CarlosVargasM/DeltaX-MRV/blob/main/deploy/README.md",
  ee:"https://github.com/CarlosVargasM/DeltaX-EarthEngine/blob/main/archive_api.py"
 });
-const normal=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+export const normal=s=>String(s??"").replaceAll("₂","2").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const known=Array.from({length:25},(_,i)=>"SV-"+String(i+1).padStart(2,"0"));
 const f=(n,lang)=>typeof n==="number"&&Number.isFinite(n)?n.toLocaleString(lang==="en"?"en-US":"es-SV",{maximumFractionDigits:3}):"—";
 const ES=(lang,a,b)=>lang==="en"?b:a;
@@ -19,13 +23,14 @@ export function validateMaster(raw){
 }
 export async function loadJSON(url,fetcher=fetch){const r=await fetcher(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
 export async function loadSources(fetcher=fetch){
- const attempts=await Promise.allSettled(Object.entries(SOURCES).filter(([k])=>["master","coffee","caf","dyn"].includes(k)).map(async ([k,url])=>[k,await loadJSON(url,fetcher)]));
- const state={errors:{}};const keys=["master","coffee","caf","dyn"];attempts.forEach((r,i)=>{if(r.status==="fulfilled"){state[r.value[0]]=r.value[1]}else state.errors[keys[i]]=String(r.reason)});
+ const entries=Object.entries(SOURCES).filter(([k])=>!["mrv","ee"].includes(k));
+ const attempts=await Promise.allSettled(entries.map(async ([k,url])=>[k,await loadJSON(url,fetcher)]));
+ const state={errors:{}};attempts.forEach((r,i)=>{if(r.status==="fulfilled"){state[r.value[0]]=r.value[1]}else state.errors[entries[i][0]]=String(r.reason)});
  state.master=validateMaster(state.master);return state;
 }
 function has(q,re){return re.test(q)}
-function resolve(q,rows){const n=normal(q);const ids=Array.from(n.matchAll(/\bsv[-\s]?0?([1-9]|1\d|2[0-5])\b/g),m=>"SV-"+String(+m[1]).padStart(2,"0"));return rows.filter(r=>ids.includes(r.id)||[r.name,r.short_name,r.legal_name].filter(Boolean).some(name=>normal(name).length>3&&n.includes(normal(name))));}
-function areaText(r,lang){if(!Number.isFinite(r.reported_area_ha))return ES(lang,"No disponible","Unavailable");return f(r.reported_area_ha,lang)+" ha ("+(r.area_status==="provisional_not_verified"?ES(lang,"provisional, no verificada","provisional, unverified"):ES(lang,"reportada, no delimitada","reported, not delineated"))+")";}
+export function resolve(q,rows){const n=normal(q);const ids=Array.from(n.matchAll(/\bsv[-\s]?0?([1-9]|1\d|2[0-5])\b/g),m=>"SV-"+String(+m[1]).padStart(2,"0"));return rows.filter(r=>ids.includes(r.id)||[r.name,r.short_name,r.legal_name].filter(Boolean).some(name=>normal(name).length>3&&n.includes(normal(name))));}
+export function areaText(r,lang){if(!Number.isFinite(r.reported_area_ha))return ES(lang,"No disponible","Unavailable");return f(r.reported_area_ha,lang)+" ha ("+(r.area_status==="provisional_not_verified"?ES(lang,"provisional, no verificada","provisional, unverified"):ES(lang,"reportada, no delimitada","reported, not delineated"))+")";}
 function source(k){return {label:k==="master"?"MRV · Master Cooperatives":k==="coffee"?"CoffeeProbability · MRV archive":k==="caf"?"CoffeeProbability · CAF2021":k==="dyn"?"CoffeeProbability · DynACof":k==="mrv"?"MRV · archive contract":"EarthEngine · archive contract",url:SOURCES[k]}}
 function answerText(text,sources=[],extra={}){return {text,sources,...extra}}
 function noData(lang,msg){return answerText(ES(lang,"No hay un resultado observado disponible para esa consulta. ","No observed result is available for this query. ")+msg,[source("mrv"),source("ee")])}
