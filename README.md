@@ -6,13 +6,13 @@ Chat conversacional de consulta territorial para las 25 cooperativas de El Salva
 
 **Fuente canónica:** `DeltaX-MRV/engine/DeltaX-Master-Cooperatives.json` (filtra country=SV y exactamente SV-01–SV-25; el maestro incluye territorios de Panamá). No duplica el maestro en este repositorio. El acceso al SQL privado de MRV y EarthEngine requiere el servicio origen autorizado y autenticado, descrito en MRV/deploy/README.md y EarthEngine/archive_api.py. V1 no lo expone en GitHub Pages; el contexto de otras aplicaciones y un eventual modelo lingüístico requieren integración autorizada. No introducir claves de API en el frontend.
 
-**Ejecución:** `python3 -m http.server 8080` desde la raíz y abrir localhost:8080. Pruebas: `node --test tests/chat.test.mjs`. Sin dependencias de instalación. El navegador requiere acceso a los JSON y recursos públicos originales para actualizar los resultados.
+**Ejecución:** `python3 -m http.server 8080` desde la raíz y abrir localhost:8080. Pruebas: `node --test tests/chat.test.mjs tests/knowledge.test.mjs tests/quick-carbon.test.mjs tests/carbon.test.mjs`. Sin dependencias de instalación. El navegador requiere acceso a los JSON y recursos públicos originales para actualizar los resultados.
 
 Biodiversity anterior preservado en rama `legacy-biodiversity-20261218` (commit 25a8c95526846ea6268a6667e1d1c01d361d2c52), cuyo motor y pruebas se encuentran también en DeltaX-NatureIntelligence/modules/biodiversity/IMPORT.md.
 
 ## Calculadora personal CO₂ · Panamá
 
-En la misma pantalla del chat, pulsa **Calculadora CO₂** para abrir el panel gráfico o escribe **Calcula mi huella de carbono personal** para el diálogo guiado. Ambos usan `carbon-engine.mjs` y comparten los datos en memoria de la sesión. El cálculo funciona aun cuando MRV no esté disponible, no realiza descargas satelitales ni envía los consumos a un servidor. ES/EN.
+En la misma pantalla del chat, escribe **Abre la calculadora gráfica** para abrir el panel gráfico o escribe **Calcula mi huella de carbono personal** para el diálogo guiado. Ambos usan `carbon-engine.mjs` y comparten los datos en memoria de la sesión. El cálculo funciona aun cuando MRV no esté disponible, no realiza descargas satelitales ni envía los consumos a un servidor. ES/EN.
 
 | Actividad | Unidad introducida | Factor de emisión |
 |---|---|---:|
@@ -40,3 +40,7 @@ El motor sigue siendo determinista y no dispone aún de acceso autenticado al SQ
 ## V3 — inicio natural
 
 Saludo, agradecimiento, ayuda, presentación y conceptos básicos se contestan sin pedir cooperativa ni depender de la conexión. Una consulta con saludo conserva la pregunta; solo se solicita cooperativa cuando falta el contexto de una métrica territorial. Ajuste del espacio del chat al teclado móvil mediante visualViewport. El motor sigue siendo de respuestas deterministas.
+
+## V4 — Interfaz conversacional fija
+
+Encabezado con identidad DeltaX e idioma ES/EN; conversación y campo de pregunta. No hay selectores de perfil ni territorio, botón permanente de actualización ni calculadora permanente. Las funciones se solicitan por texto: «Soy productor», «Háblame de San Carlos Dos», «Actualiza la información», «Calcula mi huella de carbono personal» o «Abre la calculadora gráfica». El maestro se consulta automáticamente al iniciar y se puede actualizar a petición. Los nombres de las cooperativas son públicos; los IDs se conservan en el motor para enlazar las fuentes y mantener el contexto. El acceso gráfico es contextual y permite volver al chat. No se agregan descargas satelitales.

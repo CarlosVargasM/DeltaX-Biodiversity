@@ -1,4 +1,4 @@
-import {SOURCES,answer,normal,resolve,areaText} from "./chat-engine.mjs?v=3";
+import {SOURCES,answer,normal,resolve,areaText} from "./chat-engine.mjs?v=4";
 const tr=(lang,a,b)=>lang==="en"?b:a;
 const fmt=(n,lang,d=2)=>Number.isFinite(n)?n.toLocaleString(lang==="en"?"en-US":"es-SV",{maximumFractionDigits:d}):"—";
 const src=(key,label)=>({label,url:SOURCES[key]});
@@ -16,11 +16,11 @@ export const PROFILES=[
  {id:"institution",es:"Institución / financiador",en:"Institution / funder"}
 ];
 const Q={
- general:[["¿Qué cooperativas hay?","What cooperatives are there?"],["¿Cuántas hectáreas tiene San Carlos Dos?","How many hectares does San Carlos Dos have?"],["¿Qué produce SV-05?","What does SV-05 produce?"]],
+ general:[["¿Qué cooperativas hay?","What cooperatives are there?"],["¿Cuántas hectáreas tiene San Carlos Dos?","How many hectares does San Carlos Dos have?"],["¿Qué produce San Carlos Dos?","What does San Carlos Dos produce?"]],
  child:[["¿Qué es una cooperativa?","What is a cooperative?"],["¿Qué cultivan en San Carlos Dos?","What crops grow in San Carlos Dos?"],["¿Qué es una hectárea?","What is a hectare?"],["¿Qué es CO₂?","What is CO₂?"]],
- farmer:[["Si recibo 1000 USD en SV-05, ¿cuánto es por hectárea?","If I receive 1000 USD in SV-05, how much per hectare?"],["¿Cuánta lluvia hubo en SV-05?","How much rain was there in SV-05?"],["¿Cuál es el pH del suelo de SV-05?","What is the soil pH of SV-05?"]],
- cooperative:[["¿Cuántos socios tienen las 25 cooperativas?","How many members do the 25 cooperatives have?"],["¿Cuáles cooperativas producen café?","Which cooperatives produce coffee?"],["Compara SV-01 con SV-05","Compare SV-01 with SV-05"]],
- technical:[["¿Qué significa SCL4 en SV-05?","What does SCL4 mean in SV-05?"],["Modelo logístico Costa Rica en SV-05","Costa Rica logistic model in SV-05"],["Datos de radiación y lluvia de SV-05","Radiation and rainfall data for SV-05"]],
+ farmer:[["Si recibo 1000 USD en San Carlos Dos, ¿cuánto es por hectárea?","If I receive 1000 USD in San Carlos Dos, how much per hectare?"],["¿Cuánta lluvia hubo en San Carlos Dos?","How much rain was there in San Carlos Dos?"],["¿Cuál es el pH del suelo de San Carlos Dos?","What is the soil pH of San Carlos Dos?"]],
+ cooperative:[["¿Cuántos socios tienen las 25 cooperativas?","How many members do the 25 cooperatives have?"],["¿Cuáles cooperativas producen café?","Which cooperatives produce coffee?"],["Compara Siglo XXI con San Carlos Dos","Compare Siglo XXI with San Carlos Dos"]],
+ technical:[["¿Qué significa SCL4 en San Carlos Dos?","What does SCL4 mean in San Carlos Dos?"],["Modelo logístico Costa Rica en San Carlos Dos","Costa Rica logistic model in San Carlos Dos"],["Datos de radiación y lluvia de San Carlos Dos","Radiation and rainfall data for San Carlos Dos"]],
  institution:[["¿Cuál es la cobertura de datos de las 25 cooperativas?","What is the data coverage of the 25 cooperatives?"],["Contexto económico agrícola de El Salvador","Agricultural economic context of El Salvador"],["¿Cuáles cooperativas producen cacao?","Which cooperatives produce cacao?"]]
 };
 export function suggestions(profile,lang){return [...(Q[profile]??Q.general).map(x=>x[lang==="en"?1:0]),tr(lang,"Calcula mi huella de carbono personal","Calculate my personal carbon footprint")]}
@@ -70,7 +70,7 @@ export function continueQuestion(query,pending,rows){
  const match=resolve(clean,rows);
  if(match.length!==1)return query;
  const r=match[0];
- return [r.id,r.name,r.short_name,r.legal_name].filter(Boolean).map(normal).includes(clean)?pending+" "+r.id:query;
+ return ([r.id,r.name,r.short_name,r.legal_name].filter(Boolean).map(normal).includes(clean)||(r.id==="SV-05"&&clean==="san carlos"))?pending+" "+r.name:query;
 }
 export function respond(query,state,contextId=null,lang="es",profile="general"){
  const opening=conversationReply(query,lang,profile);if(opening)return opening;
@@ -83,7 +83,7 @@ export function respond(query,state,contextId=null,lang="es",profile="general"){
  if(!rows.length)return reply(tr(lang,"En este momento no tengo disponible la información de las cooperativas. Puedes hacer otra pregunta o volver a actualizar en unos segundos.","Cooperative information is currently unavailable. You can ask another question or refresh in a moment."));
  if(/cobertura de datos|data coverage|disponibilidad de datos/.test(q)&&!found.length){
   const members=rows.filter(r=>Number.isFinite(r.memberCount)).length,provisional=rows.filter(r=>r.area_status==="provisional_not_verified").length;
-  return reply(tr(lang,"Maestro: 25 cooperativas identificadas. Socios registrados: ","Master: 25 identified cooperatives. Recorded membership: ")+members+"/25. "+tr(lang,"Superficies provisionales: ","Provisional areas: ")+provisional+"/25. "+tr(lang,"Las superficies registradas no acreditan límites ni área productiva. CoffeeProbability tiene resultados publicados para SV-05; no existe una matriz completa de producción, carbono o clima de las 25 cooperativas en este chat.","Recorded areas do not establish boundaries or productive area. CoffeeProbability publishes results for SV-05; this chat does not have a complete production, carbon or climate matrix for all 25."),[MASTER,AREA,src("coffee","CoffeeProbability · SV-05")]);
+  return reply(tr(lang,"Maestro: 25 cooperativas identificadas. Socios registrados: ","Master: 25 identified cooperatives. Recorded membership: ")+members+"/25. "+tr(lang,"Superficies provisionales: ","Provisional areas: ")+provisional+"/25. "+tr(lang,"Las superficies registradas no acreditan límites ni área productiva. CoffeeProbability tiene resultados publicados para San Carlos Dos; no existe una matriz completa de producción, carbono o clima de las 25 cooperativas en este chat.","Recorded areas do not establish boundaries or productive area. CoffeeProbability publishes results for San Carlos Dos; this chat does not have a complete production, carbon or climate matrix for all 25."),[MASTER,AREA,src("coffee","CoffeeProbability · SV-05")]);
  }
  if(!found.length&&/(socios|miembros|members)/.test(q)&&/(25|todas|all|total)/.test(q)){
   const valid=rows.filter(r=>Number.isFinite(r.memberCount)),sum=valid.reduce((a,r)=>a+r.memberCount,0);
@@ -92,7 +92,7 @@ export function respond(query,state,contextId=null,lang="es",profile="general"){
  const crops=[["cafe","coffee"],["cacao","cocoa"],["camaron","shrimp"],["miel","honey"],["cana","sugarcane"],["pesca","fishing"],["maiz","maize"],["ganaderia","livestock"]];
  const crop=crops.find(([es,en])=>new RegExp("\\b(?:"+es+"|"+en+")\\b").test(q));
  if(!found.length&&crop&&/(cuales|cuantas|which|how many|list|lista|producen|produce|cultivan|grow)/.test(q)){
-  const eligible=rows.filter(r=>normal(r.activity).includes(crop[0]));return reply(eligible.length+" "+tr(lang,"cooperativas con esa actividad registrada:","cooperatives with that recorded activity:")+"\n"+eligible.map(r=>r.id+" · "+r.name+" — "+r.activity).join("\n"),[MASTER]);
+  const eligible=rows.filter(r=>normal(r.activity).includes(crop[0]));return reply(eligible.length+" "+tr(lang,"cooperativas con esa actividad registrada:","cooperatives with that recorded activity:")+"\n"+eligible.map(r=>r.name+" — "+r.activity).join("\n"),[MASTER]);
  }
  if(!found.length&&/(contexto economico|economic context|pib agricola|agricultural gdp|valor agregado agricola|agricultural value added)/.test(q)){
   const d=state.wdi;
@@ -117,14 +117,14 @@ export function respond(query,state,contextId=null,lang="es",profile="general"){
   const s=state.logistic?.territory===id?state.logistic:null;
   const h=s?.simulated_height_range_m,a=s?.simulated_size_equivalent_age_range_years;
   if(!Array.isArray(h)||!Array.isArray(a))return reply(tr(lang,"No hay escenario logístico publicado para esta cooperativa.","No published logistic scenario for this cooperative."),[LOG],id);
-  return reply(row.name+" · "+tr(lang,"Modelo logístico Costa Rica 2024, escenarios de referencia","Costa Rica 2024 logistic model, reference scenarios")+"\n"+tr(lang,"Altura de referencia: ","Reference height: ")+h.map(n=>fmt(n,lang)).join("–")+" m\n"+tr(lang,"Edad equivalente por tamaño: ","Size-equivalent age: ")+a.map(n=>fmt(n,lang)).join("–")+" "+tr(lang,"años","years")+"\n"+tr(lang,"No es edad cronológica, altura observada localmente ni inventario de cafetos. Se transfirieron escenarios de fincas de Comasagua, no medidas individuales de SV-05.","Not chronological age, locally observed height or a coffee inventory. Scenarios were transferred from Comasagua farms, not individual SV-05 measurements."),[LOG],id);
+  return reply(row.name+" · "+tr(lang,"Modelo logístico Costa Rica 2024, escenarios de referencia","Costa Rica 2024 logistic model, reference scenarios")+"\n"+tr(lang,"Altura de referencia: ","Reference height: ")+h.map(n=>fmt(n,lang)).join("–")+" m\n"+tr(lang,"Edad equivalente por tamaño: ","Size-equivalent age: ")+a.map(n=>fmt(n,lang)).join("–")+" "+tr(lang,"años","years")+"\n"+tr(lang,"No es edad cronológica, altura observada localmente ni inventario de cafetos. Se transfirieron escenarios de fincas de Comasagua, no medidas individuales de San Carlos Dos.","Not chronological age, locally observed height or a coffee inventory. Scenarios were transferred from Comasagua farms, not individual San Carlos Dos measurements."),[LOG],id);
  }
  if(row&&found.length<=1&&/(que produce|que cultiva|que cultiv|what.*produce|what crops|actividad|activity)/.test(q))return reply(row.name+": "+(row.activity??tr(lang,"actividad no disponible","activity unavailable"))+". "+tr(lang,"Actividad registrada, no volumen de producción.","Recorded activity, not production volume."),[MASTER],id);
- if(!found.length&&/(que cooperativas hay|what cooperatives are there|lista de las 25|list all 25)/.test(q))return reply(tr(lang,"Las 25 cooperativas de El Salvador:","The 25 cooperatives in El Salvador:")+"\n"+rows.map(r=>r.id+" · "+r.name+" · "+r.activity).join("\n"),[MASTER]);
+ if(!found.length&&/(que cooperativas hay|what cooperatives are there|lista de las 25|list all 25)/.test(q))return reply(tr(lang,"Las 25 cooperativas de El Salvador:","The 25 cooperatives in El Salvador:")+"\n"+rows.map(r=>r.name+" · "+r.activity).join("\n"),[MASTER]);
  if(!row&&!found.length){
   if(/(?:cuantas cooperativas|how many cooperatives|numero de cooperativas|number of cooperatives)/.test(q))return reply(tr(lang,"En el registro de El Salvador hay ","The El Salvador registry contains ")+rows.length+tr(lang," cooperativas."," cooperatives."),[MASTER]);
   if(/(?:todas|las 25|all cooperatives|all 25|mayor|menor|largest|smallest)/.test(q)&&territorialQuestion(q))return answer(query,state,null,lang);
-  if(/(?:conocer|ver|mostrar|lista|list|show|know|learn about).*(?:cooperativas|cooperatives)/.test(q))return reply(tr(lang,"Las 25 cooperativas de El Salvador:","The 25 cooperatives in El Salvador:")+"\n"+rows.map(r=>r.id+" · "+r.name+" · "+r.activity).join("\n"),[MASTER]);
+  if(/(?:conocer|ver|mostrar|lista|list|show|know|learn about).*(?:cooperativas|cooperatives)/.test(q))return reply(tr(lang,"Las 25 cooperativas de El Salvador:","The 25 cooperatives in El Salvador:")+"\n"+rows.map(r=>r.name+" · "+r.activity).join("\n"),[MASTER]);
   if(territorialQuestion(q))return reply(tr(lang,"¿Sobre qué cooperativa te gustaría saber? Si no tienes una en mente, puedo mostrarte todas.","Which cooperative would you like to know about? If you have none in mind, I can show you all of them."),[],null,{choices:[tr(lang,"¿Qué cooperativas hay?","What cooperatives are there?")],pendingQuery:query});
   return reply(tr(lang,"Cuéntame un poco más sobre lo que quieres saber. Puedo ayudarte con agricultura, cooperativas, territorio, economía y carbono.","Tell me a little more about what you want to know. I can help with agriculture, cooperatives, territory, economics and carbon."));
  }

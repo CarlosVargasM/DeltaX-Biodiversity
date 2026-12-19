@@ -29,7 +29,7 @@ export async function loadSources(fetcher=fetch){
  state.master=validateMaster(state.master);return state;
 }
 function has(q,re){return re.test(q)}
-export function resolve(q,rows){const n=normal(q);const ids=Array.from(n.matchAll(/\bsv[-\s]?0?([1-9]|1\d|2[0-5])\b/g),m=>"SV-"+String(+m[1]).padStart(2,"0"));return rows.filter(r=>ids.includes(r.id)||[r.name,r.short_name,r.legal_name].filter(Boolean).some(name=>normal(name).length>3&&n.includes(normal(name))));}
+export function resolve(q,rows){const n=normal(q);const ids=Array.from(n.matchAll(/\bsv[-\s]?0?([1-9]|1\d|2[0-5])\b/g),m=>"SV-"+String(+m[1]).padStart(2,"0"));return rows.filter(r=>ids.includes(r.id)||(r.id==="SV-05"&&/\bsan carlos(?: dos| 2)?\b/.test(n))||[r.name,r.short_name,r.legal_name].filter(Boolean).some(name=>normal(name).length>3&&n.includes(normal(name))));}
 export function areaText(r,lang){if(!Number.isFinite(r.reported_area_ha))return ES(lang,"No disponible","Unavailable");return f(r.reported_area_ha,lang)+" ha ("+(r.area_status==="provisional_not_verified"?ES(lang,"provisional, no verificada","provisional, unverified"):ES(lang,"reportada, no delimitada","reported, not delineated"))+")";}
 function source(k){return {label:k==="master"?"MRV · Master Cooperatives":k==="coffee"?"CoffeeProbability · MRV archive":k==="caf"?"CoffeeProbability · CAF2021":k==="dyn"?"CoffeeProbability · DynACof":k==="mrv"?"MRV · archive contract":"EarthEngine · archive contract",url:SOURCES[k]}}
 function answerText(text,sources=[],extra={}){return {text,sources,...extra}}
@@ -41,16 +41,16 @@ function money(q){
 function countCups(q){const m=q.match(/\b(\d+(?:[.,]\d{3})*)\s*(?:tazas|cups)\b/);return m?Number(m[1].replace(/[.,]/g,"")):null}
 export function answer(query,state,contextId=null,lang="es"){
  const rows=state.master,q=normal(query),matches=resolve(q,rows);
- if(matches.length>1){return answerText(matches.map(r=>r.name+" ("+r.id+"): "+areaText(r,lang)+"; "+ES(lang,"socios","members")+": "+f(r.memberCount,lang)).join("\n"),[source("master")])}
+ if(matches.length>1){return answerText(matches.map(r=>r.name+": "+areaText(r,lang)+"; "+ES(lang,"socios","members")+": "+f(r.memberCount,lang)).join("\n"),[source("master")])}
  const row=matches[0]??rows.find(r=>r.id===contextId);const selected=row?.id??null;
  const multiple=has(q,/\b(todas|todas las cooperativas|all cooperatives|mayor|menor|largest|smallest|comparar|compare|lista|list|cuantas cooperativas|how many cooperatives)\b/);
  if(multiple&&!matches.length&&(has(q,/cooperativ|cooperative|hectarea|area|socios|members|lista|list|compar|mayor|menor|largest|smallest/))){
  const list=rows.slice();if(has(q,/mayor|largest/))list.sort((a,b)=>(b.reported_area_ha??-1)-(a.reported_area_ha??-1));if(has(q,/menor|smallest/))list.sort((a,b)=>(a.reported_area_ha??Infinity)-(b.reported_area_ha??Infinity));
  const total=rows.filter(r=>Number.isFinite(r.reported_area_ha)).reduce((s,r)=>s+r.reported_area_ha,0);
- return answerText(ES(lang,"25 cooperativas de El Salvador. Suma de superficies registradas: ","25 cooperatives in El Salvador. Sum of registered areas: ")+f(total,lang)+" ha. "+ES(lang,"Incluye áreas provisionales; no es una superficie delimitada ni depurada de traslapes.","Includes provisional areas; not a delineated, overlap-corrected area.")+"\n\n"+list.map(r=>r.id+" · "+r.name+" · "+areaText(r,lang)).join("\n"),[source("master")]);
+ return answerText(ES(lang,"25 cooperativas de El Salvador. Suma de superficies registradas: ","25 cooperatives in El Salvador. Sum of registered areas: ")+f(total,lang)+" ha. "+ES(lang,"Incluye áreas provisionales; no es una superficie delimitada ni depurada de traslapes.","Includes provisional areas; not a delineated, overlap-corrected area.")+"\n\n"+list.map(r=>r.name+" · "+areaText(r,lang)).join("\n"),[source("master")]);
  }
- if(!row)return answerText(ES(lang,"Indica el nombre o ID de la cooperativa (por ejemplo, San Carlos Dos o SV-05), o pregunta por las 25 cooperativas.","Enter a cooperative name or ID (e.g. San Carlos Dos or SV-05), or ask about all 25."));
- const title=row.name+" ("+row.id+")";
+ if(!row)return answerText(ES(lang,"¿Sobre qué cooperativa te gustaría saber?","Which cooperative would you like to know about?"));
+ const title=row.name;
  const withContext=(a)=>({...a,contextId:selected});
  if(has(q,/dinero|ingreso|ganancia|dolar|\busd\b|\$|income|profit|revenue|taza|cup|precio|price|rentabilidad/)){
  const total=money(q),area=row.reported_area_ha,cups=countCups(q),wantCup=has(q,/taza|cup/);
@@ -59,7 +59,7 @@ export function answer(query,state,contextId=null,lang="es"){
  }
  if(has(q,/caf2021|dynacof|modelo|model|simulacion|simulation/)){
  const k=has(q,/dynacof/)?"dyn":"caf";const s=state[k];
- if(row.id!=="SV-05"||s?.territory!==row.id||!Array.isArray(s.results))return withContext(noData(lang,ES(lang,"No hay simulación publicada para este ID.","No published simulation for this ID.")));
+ if(row.id!=="SV-05"||s?.territory!==row.id||!Array.isArray(s.results))return withContext(noData(lang,ES(lang,"No hay simulación publicada para esta cooperativa.","No published simulation for this cooperative.")));
  const out=s.results.map((r,i)=>ES(lang,"Escenario ","Scenario ")+(i+1)+": "+r.model+" · "+r.days+" "+ES(lang,"días","days")+"\n"+r.metrics.map(m=>m.variable+": "+f(m.last,lang)+(m.unit?" "+m.unit:"")+(m.last===null?ES(lang," (no aplica)"," (not applicable)"):"")).join("\n")).join("\n\n");
  return withContext(answerText(title+"\n"+ES(lang,"Simulaciones de referencia, NO mediciones ni resultados extrapolables de la cooperativa.","Reference simulations, NOT measurements or extrapolatable cooperative results.")+"\n"+s.period.join(" – ")+"\n\n"+out,[source(k)]));
  }
@@ -72,7 +72,7 @@ export function answer(query,state,contextId=null,lang="es"){
  }
  return withContext(noData(lang,ES(lang,"Se requiere consulta autorizada al archivo central para este territorio. No se harán nuevas adquisiciones.","Authorized central archive query required for this territory. No new acquisitions.")));
  }
- if(has(q,/cafeto|plantas|coffee plants|arbol|tree|altura|height|edad|age|variedad|variety|especie|species|densidad|density|cosecha|harvest|produccion|yield|carbono|carbon|co2|biomasa|biomass|riesgo|risk|lluvia|rain/)){return withContext(noData(lang,ES(lang,"No puedo presentar inventarios, producción, carbono o riesgo sin métricas territoriales verificadas. Para SV-05 existen simulaciones CAF2021 y DynACof y observaciones SCL4, no inventarios de plantas ni stocks de carbono.","I cannot report inventory, yield, carbon or risk without verified territorial metrics. SV-05 has CAF2021 and DynACof scenarios and SCL4 observations, not plant inventory or carbon stocks.")))}
+ if(has(q,/cafeto|plantas|coffee plants|arbol|tree|altura|height|edad|age|variedad|variety|especie|species|densidad|density|cosecha|harvest|produccion|yield|carbono|carbon|co2|biomasa|biomass|riesgo|risk|lluvia|rain/)){return withContext(noData(lang,ES(lang,"No puedo presentar inventarios, producción, carbono o riesgo sin métricas territoriales verificadas. Para San Carlos Dos existen simulaciones CAF2021 y DynACof y observaciones SCL4, no inventarios de plantas ni stocks de carbono.","I cannot report inventory, yield, carbon or risk without verified territorial metrics. San Carlos Dos has CAF2021 and DynACof scenarios and SCL4 observations, not plant inventory or carbon stocks.")))}
  if(has(q,/hectarea|hectare|superficie|area|terreno|territorio|land/))return withContext(answerText(title+": "+areaText(row,lang)+". "+ES(lang,"No equivale al área productiva confirmada.","Not equivalent to verified cultivated area."),[source("master")]));
  if(has(q,/socios|miembros|productores|members|farmers|familias|families/)){if(has(q,/familias|families/))return withContext(noData(lang,ES(lang,"El padrón de socios no equivale al número de familias. ","Member count is not household count.")));return withContext(answerText(title+": "+(Number.isFinite(row.memberCount)?f(row.memberCount,lang)+" "+ES(lang,"socios registrados en el maestro.","members recorded in the master."):ES(lang,"no hay padrón vigente disponible.","no current member register available."))+(row.historicalMembers?"\n"+ES(lang,"Referencia histórica: ","Historical reference: ")+row.historicalMembers:""),[source("master")]))}
  if(!matches.length&&!has(q,/donde|where|ubicacion|location|actividad|activity|perfil|profile|nombre|name|informacion|information|sobre|about|resumen|summary|ficha|details/))return withContext(answerText(ES(lang,"Consulta no reconocida. Puedo responder sobre superficie, socios, ubicación, actividad, escenarios económicos, observaciones SCL4 y simulaciones publicadas. Reformula la pregunta.","Query not recognized. I can answer about area, members, location, activity, economic scenarios, SCL4 observations and published simulations. Please rephrase.")));

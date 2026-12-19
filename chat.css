@@ -47,3 +47,8 @@ header{display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--bo
 /* Keep conversation and composer visible when the mobile keyboard reduces visual viewport. */
 .shell{height:var(--chat-height,100dvh)}
 @media(max-width:680px){.keyboard-open .shell:not(:has(#carbon-panel:not([hidden]))){grid-template-rows:minmax(0,1fr) auto}.keyboard-open .shell:not(:has(#carbon-panel:not([hidden])))>header,.keyboard-open .shell:not(:has(#carbon-panel:not([hidden])))>.toolbar{display:none}}
+
+/* V4 interface contract: fixed branded header, conversation, composer. No feature toolbar. */
+.shell{grid-template-rows:auto minmax(0,1fr) auto}.welcome{padding:16px 0}.welcome h2{margin:0;font-size:clamp(27px,5vw,37px)}
+.workspace:has(#carbon-panel:not([hidden])){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.workspace:has(#carbon-panel:not([hidden])) #history{display:none}.shell:has(#carbon-panel:not([hidden])) #composer{display:none}.shell:has(#carbon-panel:not([hidden])){grid-template-rows:auto minmax(0,1fr)}.carbon-back{display:block;margin:0 0 14px}
+@media(max-width:680px){.keyboard-open .shell:not(:has(#carbon-panel:not([hidden]))){grid-template-rows:minmax(0,1fr) auto}.keyboard-open .shell:not(:has(#carbon-panel:not([hidden])))>header{display:none}}
