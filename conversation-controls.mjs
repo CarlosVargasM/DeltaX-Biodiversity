@@ -1,5 +1,5 @@
-import {normal} from "./chat-engine.mjs?v=4";
-import {stripGreeting} from "./knowledge-engine.mjs?v=4";
+import {normal} from "./chat-engine.mjs?v=5";
+import {stripGreeting} from "./knowledge-engine.mjs?v=5";
 const tr=(l,a,b)=>l==="en"?b:a;
 const profileNames=[
  ["child",/^(?:(?:un|una|a|an) )?(?:nino|nina|estudiante|escolar|child|student)(?:\b|$)/],
@@ -41,5 +41,12 @@ export function publicText(value,rows=[],lang="es"){
  return out.replace(/\(\s*SV[- ]?\d{1,2}\s*\)/gi,"").replace(/\bSV[- ]?\d{1,2}\b/gi,tr(lang,"esta cooperativa","this cooperative")).replace(/nombre o ID de la cooperativa/gi,"nombre de la cooperativa").replace(/name or ID of the cooperative/gi,"name of the cooperative");
 }
 export function publicReply(result,rows=[],lang="es"){
- return {...result,text:publicText(result.text,rows,lang),...(result.sources?{sources:result.sources.map(s=>({...s,label:publicText(s.label,rows,lang)}))}:{}),...(result.choices?{choices:result.choices.map(q=>publicText(q,rows,lang))}:{}),...(result.chart?{chart:result.chart.map(p=>({...p,label:publicText(p.label,rows,lang)}))}:{})};
+ return {...result,text:publicText(result.text,rows,lang),...(result.sources?{sources:result.sources.map(s=>({...s,label:publicText(s.label,rows,lang)}))}:{}),...(result.choices?{choices:result.choices.map(q=>publicText(q,rows,lang))}:{}),...(result.details?{details:publicText(result.details,rows,lang)}:{}),...(result.chart?{chart:result.chart.map(p=>({...p,label:publicText(p.label,rows,lang)}))}:{})};
+}
+
+export function languageIntent(query){
+ const q=normal(query).trim().replace(/[¡!¿?.,]/g,"").trim();
+ const m=q.match(/^(?:(?:habla|hablar|puedes hablar|sabes hablar|responde|responder|conversa|conversar|quiero hablar|quiero conversar|prefiero|idioma|cambiar idioma)\s+(?:en\s+|a\s+)?|(?:speak|can you speak|answer|talk|respond|switch|change language)\s+(?:in\s+|to\s+)?|(?:in|en)\s+)?(espanol|castellano|spanish|ingles|english|quechua|kichwa|aymara|aimara|guarani|portugues|portuguese|frances|french|creole|creol|criollo|haitiano|ngabe|ngabere|guna|dulegaya|nahuat|nahuatl)$/);
+ if(!m)return null;
+ return {language:/^(espanol|castellano|spanish)$/.test(m[1])?"es":/^(ingles|english)$/.test(m[1])?"en":null,name:m[1]};
 }

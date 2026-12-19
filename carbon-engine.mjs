@@ -69,3 +69,13 @@ export function carbonConversation(data,cursor,query,lang="es"){
  try{v=/^(omitir|skip|no se|unknown)$/.test(q)?null:parseActivity(q,f);if(v===null&&!/^(omitir|skip|no se|unknown)$/.test(q))throw Error("number")}catch{return {data,cursor,reply:{text:t(lang,"Valor inválido. ","Invalid value. ")+prompt(cursor).text}}}
  const next={...data,[f.id]:v};return cursor+1===FIELDS.length?{data:next,cursor:null,reply:carbonSummary(next,lang)}:{data:next,cursor:cursor+1,reply:prompt(cursor+1)};
 }
+
+// Visitor-facing summary; the complete evidence remains available on demand.
+export function conversationalCarbonSummary(data,lang="es"){
+ const r=calculateCarbon(data,lang),full=carbonSummary(data,lang);
+ const measured=r.rows.filter(row=>row.kg!==null);
+ const shortLabel={electricity:["la electricidad de tu hogar","household electricity"],lpg:["el gas de cocina","cooking gas"],gasoline:["la gasolina","gasoline"],diesel:["el diésel","diesel"],domestic:["tus vuelos nacionales","domestic flights"],international:["tus vuelos internacionales","international flights"]};
+ const subject=measured.length===1?shortLabel[measured[0].id][lang==="en"?1:0]:t(lang,"el conjunto de consumos que me contaste","the activities you shared");
+ const text=r.kg===null?t(lang,"Todavía no tenemos un consumo que podamos calcular. ¿Quieres probar con otra actividad?","We don't have enough information to estimate an activity yet. Would you like to try another one?"):t(lang,"Con lo que me contaste, "+subject+" representa aproximadamente "+nfmt(r.kg,lang,1)+" kg de CO₂e al año. Es una parte de tu huella, no el total. ¿Quieres descubrir cuánto aporta otra actividad?","From what you told me, "+subject+" accounts for about "+nfmt(r.kg,lang,1)+" kg CO₂e a year. That's part of your footprint, not the total. Would you like to explore another activity?");
+ return {...full,text,details:full.text};
+}

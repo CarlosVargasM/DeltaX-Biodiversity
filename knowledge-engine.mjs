@@ -1,4 +1,4 @@
-import {SOURCES,answer,normal,resolve,areaText} from "./chat-engine.mjs?v=4";
+import {SOURCES,answer,normal,resolve,areaText} from "./chat-engine.mjs?v=5";
 const tr=(lang,a,b)=>lang==="en"?b:a;
 const fmt=(n,lang,d=2)=>Number.isFinite(n)?n.toLocaleString(lang==="en"?"en-US":"es-SV",{maximumFractionDigits:d}):"—";
 const src=(key,label)=>({label,url:SOURCES[key]});
@@ -53,7 +53,7 @@ export function stripGreeting(query){
 export function conversationReply(query,lang="es",profile="general"){
  const raw=normal(query).replace(/^[¡!¿?.,;:\s]+|[¡!¿?.,;:\s]+$/g,"").trim();
  const brief=normal(stripGreeting(query)).replace(/^[¡!¿?.,;:\s]+|[¡!¿?.,;:\s]+$/g,"").trim();
- if((!brief&&raw)||/^(buen dia|saludos|que hay|que onda|good day|greetings|howdy)$/.test(brief))return reply(tr(lang,"¡Hola! ¿En qué puedo ayudarte hoy?","Hello! How can I help you today?"));
+ if((!brief&&raw)||/^(buen dia|saludos|que hay|que onda|good day|greetings|howdy)$/.test(brief))return reply(tr(lang,"¡Hola! Qué gusto tenerte aquí. ¿Cómo llegaste hoy a Panamá?","Hello! Great to have you here. How did you get to Panama today?"));
  if(/^(como (estas|te va)|que tal|como va|how are you|how is it going|bien y tu|fine and you)$/.test(brief))return reply(tr(lang,"¡Muy bien, gracias! ¿De qué te gustaría conversar?","I'm doing well, thank you! What would you like to talk about?"));
  if(/^(gracias|muchas gracias|ok gracias|thanks|thank you|thank you very much|perfecto|excelente|muy bien|genial|entendido|okay|ok|great|got it)$/.test(brief))return reply(tr(lang,"¡Con gusto! Si tienes otra pregunta, aquí estoy.","You're welcome! I'm here if you have another question."));
  if(/^(hasta luego|adios|chao|nos vemos|bye|goodbye|see you)$/.test(brief))return reply(tr(lang,"¡Hasta pronto!","See you soon!"));
