@@ -1,0 +1,12 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {validateMaster,answer} from "../chat-engine.mjs";
+const raw=Array.from({length:25},(_,i)=>({id:"SV-"+String(i+1).padStart(2,"0"),country:"SV",name:i===4?"San Carlos Dos":"Cooperativa "+(i+1),reported_area_ha:i===4?490:10,area_status:"reported_not_delimited",memberCount:i===4?124:null,activity:"Café",location:"El Salvador"}));
+const state={master:validateMaster([...raw,{id:"PA-BIOMUSEO-01",country:"PA",name:"Biomuseo"}]),coffee:{territory:"SV-05",monthly:[{period:"2026-09",scl4_share_of_scl_observations:.25}],totals:{spectral_observations:100}}};
+test("scope excludes Panama and refuses missing IDs",()=>{assert.equal(state.master.length,25);assert.throws(()=>validateMaster(raw.slice(1)));assert.throws(()=>validateMaster([...raw,raw[0]]))});
+test("current area provenance",()=>{const a=answer("¿Cuántas hectáreas tiene San Carlos Dos?",state);assert.match(a.text,/490 ha/);assert.match(a.text,/reportada/);assert.equal(a.contextId,"SV-05")});
+test("follow-up with explicit receipts",()=>{const a=answer("1000 dólares por hectárea y taza",state,"SV-05");assert.match(a.text,/2[.,]041 USD\/ha/);assert.match(a.text,/número de tazas/);assert.match(a.text,/No es utilidad/)});
+test("unknown coffee inventory",()=>{assert.match(answer("Cuántos cafetos tiene SV-05",state).text,/No hay un resultado observado/)});
+test("vegetation chart not cultivated area",()=>{const a=answer("vegetación SV-05",state);assert.deepEqual(a.chart,[{label:"2026-09",value:25}]);assert.match(a.text,/no superficie cultivada/)});
+test("English context",()=>{assert.match(answer("How many members?",state,"SV-05","en").text,/124 members/)});
+test("list and comparison",()=>{assert.match(answer("Lista de las 25 cooperativas",state).text,/25 cooperativas/);assert.match(answer("Compara SV-01 con SV-05",state).text,/San Carlos Dos/)});
+test("missing source cannot become zero",()=>{assert.match(answer("DynACof SV-05",state).text,/No hay un resultado observado/)});
+test("unrecognized question",()=>assert.match(answer("cómo viajo mañana",state,"SV-05").text,/Consulta no reconocida/));
